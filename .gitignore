@@ -1,0 +1,16 @@
+
+# Hasil kompilasi Java
+/out/
+/bin/
+*.class
+
+# File konfigurasi lokal
+.env
+db.properties
+
+# Log
+*.log
+
+# Pengaturan IDE lokal
+.idea/
+*.iml
