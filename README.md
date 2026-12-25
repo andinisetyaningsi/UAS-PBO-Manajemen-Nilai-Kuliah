@@ -224,8 +224,8 @@ Isi nama dan username GitHub anggota kelompok pada bagian ini:
 | No. | Nama | Username GitHub | Tanggung jawab |
 |---:|---|---|---|
 | 1 | Andini | [isi] | Ketua, database, koordinasi, integrasi |
-| 2 | [isi] | [isi] | Login dan autentikasi |
-| 3 | [isi] | [isi] | Modul Admin |
-| 4 | [isi] | [isi] | Modul Dosen |
-| 5 | [isi] | [isi] | Validasi, publikasi, riwayat |
-| 6 | [isi] | [isi] | Modul Mahasiswa |
+| 2 | Peny | [isi] | Login dan autentikasi |
+| 3 | Adesandria | [isi] | Modul Admin |
+| 4 | Yansen | [isi] | Modul Dosen |
+| 5 | Saniya | [isi] | Validasi, publikasi, riwayat |
+| 6 | Dion | [isi] | Modul Mahasiswa |
