@@ -13,6 +13,14 @@ public class DashboardFrame extends JFrame {
 
     private JLabel pageTitle;
     private JPanel contentPanel;
+    private JPanel menuPanel;
+
+    private JButton activeButton;
+
+    private final Color NAVY = new Color(28, 48, 78);
+    private final Color MENU = new Color(38, 64, 98);
+    private final Color ACTIVE = new Color(45, 125, 210);
+    private final Color BACKGROUND = new Color(245, 247, 250);
 
     public DashboardFrame(String namaPengguna, String peran) {
 
@@ -78,8 +86,8 @@ public class DashboardFrame extends JFrame {
     private JPanel createSidebar() {
 
         JPanel sidebar = new JPanel(new BorderLayout());
-        sidebar.setBackground(new Color(28, 48, 78));
-        sidebar.setPreferredSize(new Dimension(245, 0));
+        sidebar.setBackground(NAVY);
+        sidebar.setPreferredSize(new Dimension(255, 0));
 
         JLabel brand = new JLabel(
             "<html><center>MANAJEMEN<br>NILAI KULIAH</center></html>",
@@ -87,96 +95,156 @@ public class DashboardFrame extends JFrame {
         );
 
         brand.setForeground(Color.WHITE);
-        brand.setFont(new Font("Arial", Font.BOLD, 19));
+        brand.setFont(new Font("Arial", Font.BOLD, 20));
         brand.setBorder(
-            BorderFactory.createEmptyBorder(25, 10, 25, 10)
+            BorderFactory.createEmptyBorder(30, 10, 30, 10)
         );
 
-        JPanel menuPanel = new JPanel();
-        menuPanel.setBackground(new Color(28, 48, 78));
+        menuPanel = new JPanel();
+        menuPanel.setBackground(NAVY);
         menuPanel.setLayout(
             new BoxLayout(menuPanel, BoxLayout.Y_AXIS)
+        );
+        menuPanel.setBorder(
+            BorderFactory.createEmptyBorder(10, 12, 10, 12)
         );
 
         for (String menu : getMenus()) {
 
             JButton menuButton = new JButton(menu);
 
-            menuButton.setMaximumSize(
-                new Dimension(Integer.MAX_VALUE, 45)
+            menuButton.setFont(
+                new Font("Arial", Font.BOLD, 14)
             );
 
-            menuButton.setBackground(new Color(38, 64, 98));
             menuButton.setForeground(Color.WHITE);
+            menuButton.setBackground(MENU);
+
+            menuButton.setOpaque(true);
+            menuButton.setContentAreaFilled(true);
+            menuButton.setBorderPainted(false);
             menuButton.setFocusPainted(false);
-            menuButton.setBorder(
-                BorderFactory.createEmptyBorder(10, 20, 10, 10)
-            );
+
             menuButton.setHorizontalAlignment(
                 SwingConstants.LEFT
             );
 
-            menuButton.addActionListener(
-                e -> showPage(menu)
+            menuButton.setBorder(
+                BorderFactory.createEmptyBorder(12, 18, 12, 10)
             );
 
+            menuButton.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 46)
+            );
+
+            menuButton.setPreferredSize(
+                new Dimension(225, 46)
+            );
+
+            menuButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+            menuButton.setCursor(
+                new Cursor(Cursor.HAND_CURSOR)
+            );
+
+            menuButton.addActionListener(e -> {
+                showPage(menu);
+                setActiveButton(menuButton);
+            });
+
             menuPanel.add(menuButton);
-            menuPanel.add(Box.createVerticalStrut(5));
+            menuPanel.add(Box.createVerticalStrut(7));
         }
 
-        JButton logoutButton = new JButton("Keluar");
+        JScrollPane scrollPane = new JScrollPane(menuPanel);
 
-        logoutButton.setBackground(new Color(170, 55, 55));
+        scrollPane.setBorder(null);
+        scrollPane.setBackground(NAVY);
+        scrollPane.getViewport().setBackground(NAVY);
+        scrollPane.setHorizontalScrollBarPolicy(
+            JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+        );
+
+        JButton logoutButton = new JButton("KELUAR");
+
+        logoutButton.setFont(
+            new Font("Arial", Font.BOLD, 14)
+        );
+
         logoutButton.setForeground(Color.WHITE);
+        logoutButton.setBackground(
+            new Color(190, 55, 55)
+        );
+
+        logoutButton.setOpaque(true);
+        logoutButton.setContentAreaFilled(true);
+        logoutButton.setBorderPainted(false);
         logoutButton.setFocusPainted(false);
 
-        logoutButton.addActionListener(e -> prosesLogout());
+        logoutButton.setCursor(
+            new Cursor(Cursor.HAND_CURSOR)
+        );
 
-        JPanel bottomPanel = new JPanel();
-        bottomPanel.setBackground(new Color(28, 48, 78));
+        logoutButton.addActionListener(
+            e -> prosesLogout()
+        );
+
+        JPanel bottomPanel = new JPanel(new BorderLayout());
+        bottomPanel.setBackground(NAVY);
         bottomPanel.setBorder(
             BorderFactory.createEmptyBorder(15, 15, 20, 15)
         );
-        bottomPanel.setLayout(new BorderLayout());
+
         bottomPanel.add(logoutButton, BorderLayout.CENTER);
 
         sidebar.add(brand, BorderLayout.NORTH);
-        sidebar.add(menuPanel, BorderLayout.CENTER);
+        sidebar.add(scrollPane, BorderLayout.CENTER);
         sidebar.add(bottomPanel, BorderLayout.SOUTH);
 
         return sidebar;
     }
 
+    private void setActiveButton(JButton selectedButton) {
+
+        if (activeButton != null) {
+            activeButton.setBackground(MENU);
+        }
+
+        selectedButton.setBackground(ACTIVE);
+        activeButton = selectedButton;
+    }
+
     private JPanel createMainPanel() {
 
         JPanel mainPanel = new JPanel(new BorderLayout());
-        mainPanel.setBackground(new Color(245, 247, 250));
+        mainPanel.setBackground(BACKGROUND);
 
         JPanel header = new JPanel(new BorderLayout());
+
         header.setBackground(Color.WHITE);
         header.setBorder(
-            BorderFactory.createEmptyBorder(20, 25, 20, 25)
+            BorderFactory.createEmptyBorder(20, 30, 20, 30)
         );
 
         pageTitle = new JLabel("Dashboard");
         pageTitle.setFont(
-            new Font("Arial", Font.BOLD, 23)
+            new Font("Arial", Font.BOLD, 24)
         );
+        pageTitle.setForeground(NAVY);
 
         JLabel userInfo = new JLabel(
-            namaPengguna + " | " + peran
+            namaPengguna + "  |  " + peran
         );
+
         userInfo.setFont(
-            new Font("Arial", Font.PLAIN, 14)
+            new Font("Arial", Font.BOLD, 14)
         );
+        userInfo.setForeground(NAVY);
 
         header.add(pageTitle, BorderLayout.WEST);
         header.add(userInfo, BorderLayout.EAST);
 
         contentPanel = new JPanel(new CardLayout());
-        contentPanel.setBackground(
-            new Color(245, 247, 250)
-        );
+        contentPanel.setBackground(BACKGROUND);
 
         for (String menu : getMenus()) {
 
@@ -199,10 +267,17 @@ public class DashboardFrame extends JFrame {
 
     private JPanel createDashboardPage() {
 
-        JPanel panel = new JPanel(new BorderLayout(15, 20));
-        panel.setBackground(new Color(245, 247, 250));
+        JPanel panel = new JPanel(new BorderLayout(15, 25));
+
+        panel.setBackground(BACKGROUND);
         panel.setBorder(
-            BorderFactory.createEmptyBorder(30, 30, 30, 30)
+            BorderFactory.createEmptyBorder(35, 30, 35, 30)
+        );
+
+        JPanel topPanel = new JPanel();
+        topPanel.setBackground(BACKGROUND);
+        topPanel.setLayout(
+            new BoxLayout(topPanel, BoxLayout.Y_AXIS)
         );
 
         JLabel welcome = new JLabel(
@@ -210,31 +285,34 @@ public class DashboardFrame extends JFrame {
         );
 
         welcome.setFont(
-            new Font("Arial", Font.BOLD, 22)
+            new Font("Arial", Font.BOLD, 23)
         );
+
+        welcome.setForeground(NAVY);
 
         JLabel description = new JLabel(
             "Anda masuk sebagai " + peran
         );
 
-        description.setForeground(Color.GRAY);
-
-        JPanel topPanel = new JPanel();
-        topPanel.setBackground(new Color(245, 247, 250));
-        topPanel.setLayout(
-            new BoxLayout(topPanel, BoxLayout.Y_AXIS)
+        description.setFont(
+            new Font("Arial", Font.PLAIN, 15)
         );
+
+        description.setForeground(Color.GRAY);
 
         topPanel.add(welcome);
         topPanel.add(Box.createVerticalStrut(10));
         topPanel.add(description);
 
-        JPanel cards = new JPanel(new GridLayout(1, 3, 15, 15));
-        cards.setBackground(new Color(245, 247, 250));
+        JPanel cards = new JPanel(
+            new GridLayout(1, 3, 18, 18)
+        );
 
-        cards.add(createSummaryCard("Total Mahasiswa"));
-        cards.add(createSummaryCard("Mata Kuliah"));
-        cards.add(createSummaryCard("Data Nilai"));
+        cards.setBackground(BACKGROUND);
+
+        cards.add(createSummaryCard("TOTAL MAHASISWA"));
+        cards.add(createSummaryCard("MATA KULIAH"));
+        cards.add(createSummaryCard("DATA NILAI"));
 
         panel.add(topPanel, BorderLayout.NORTH);
         panel.add(cards, BorderLayout.CENTER);
@@ -244,23 +322,35 @@ public class DashboardFrame extends JFrame {
 
     private JPanel createSummaryCard(String title) {
 
-        JPanel card = new JPanel(new BorderLayout());
+        JPanel card = new JPanel(new BorderLayout(10, 15));
+
         card.setBackground(Color.WHITE);
+
         card.setBorder(
             BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(
-                    new Color(225, 230, 235)
+                    new Color(220, 225, 232)
                 ),
-                BorderFactory.createEmptyBorder(20, 15, 20, 15)
+                BorderFactory.createEmptyBorder(
+                    22, 18, 22, 18
+                )
             )
         );
 
         JLabel titleLabel = new JLabel(title);
+
         titleLabel.setFont(
-            new Font("Arial", Font.BOLD, 16)
+            new Font("Arial", Font.BOLD, 15)
         );
 
+        titleLabel.setForeground(NAVY);
+
         JLabel valueLabel = new JLabel("Belum tersedia");
+
+        valueLabel.setFont(
+            new Font("Arial", Font.PLAIN, 14)
+        );
+
         valueLabel.setForeground(Color.GRAY);
 
         card.add(titleLabel, BorderLayout.NORTH);
@@ -272,27 +362,46 @@ public class DashboardFrame extends JFrame {
     private JPanel createPlaceholderPage(String menu) {
 
         JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(new Color(245, 247, 250));
+        panel.setBackground(BACKGROUND);
 
         JPanel messagePanel = new JPanel();
+
         messagePanel.setBackground(Color.WHITE);
+
         messagePanel.setLayout(
             new BoxLayout(messagePanel, BoxLayout.Y_AXIS)
         );
+
         messagePanel.setBorder(
-            BorderFactory.createEmptyBorder(35, 40, 35, 40)
+            BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(
+                    new Color(220, 225, 232)
+                ),
+                BorderFactory.createEmptyBorder(
+                    35, 40, 35, 40
+                )
+            )
         );
 
         JLabel title = new JLabel(menu);
+
         title.setFont(
             new Font("Arial", Font.BOLD, 22)
         );
+
+        title.setForeground(NAVY);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel message = new JLabel(
             "Modul ini akan dikembangkan pada tahap berikutnya."
         );
+
+        message.setFont(
+            new Font("Arial", Font.PLAIN, 14)
+        );
+
         message.setForeground(Color.GRAY);
+
         message.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         messagePanel.add(title);
@@ -306,7 +415,8 @@ public class DashboardFrame extends JFrame {
 
     private void showPage(String menu) {
 
-        CardLayout layout = (CardLayout) contentPanel.getLayout();
+        CardLayout layout =
+            (CardLayout) contentPanel.getLayout();
 
         layout.show(contentPanel, menu);
         pageTitle.setText(menu);
