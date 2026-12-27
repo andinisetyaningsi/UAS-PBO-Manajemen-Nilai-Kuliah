@@ -1,30 +1,275 @@
+
 package id.ac.kelompok03.manajemennilai.service;
-import id.ac.kelompok03.manajemennilai.config.DatabaseConnection;
-import java.sql.*;
+
+import id.ac.kelompok03.manajemennilai.repository.AdminRepository;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.*;
 
 public class AdminService {
- public record Modul(String nama,String tabel,String id,String[] kolom,String[] label,String[] tipe,String sql) {}
- private static final Modul M=new Modul("Data Mahasiswa","mahasiswa","id_mahasiswa",new String[]{"id_user","nim","nama_lengkap","program_studi","angkatan","email"},new String[]{"ID Akun","NIM","Nama","Program Studi","Angkatan","Email"},new String[]{"userM","req","req","req","year","opt"},"");
- private static final Modul D=new Modul("Data Dosen","dosen","id_dosen",new String[]{"id_user","nidn","nama_lengkap","email"},new String[]{"ID Akun","NIDN","Nama","Email"},new String[]{"userD","opt","req","opt"},"");
- private static final Modul K=new Modul("Data Mata Kuliah","mata_kuliah","id_mk",new String[]{"kode_mk","nama_mk","sks"},new String[]{"Kode MK","Nama MK","SKS"},new String[]{"req","req","sks"},"");
- private static final Modul S=new Modul("Semester Akademik","semester","id_semester",new String[]{"tahun_ajaran","periode","tanggal_mulai","tanggal_selesai","status_semester"},new String[]{"Tahun Ajaran","Periode","Tanggal Mulai","Tanggal Selesai","Status"},new String[]{"tahun","periode","date","date","status"},"");
- private static final String RSQL="SELECT m.nim,m.nama_lengkap,mk.kode_mk,mk.nama_mk,s.tahun_ajaran,s.periode,n.nilai_tugas,n.nilai_uts,n.nilai_uas,n.nilai_akhir,n.nilai_huruf,n.status_publikasi FROM nilai n JOIN peserta_kuliah pk ON pk.id_peserta=n.id_peserta JOIN mahasiswa m ON m.id_mahasiswa=pk.id_mahasiswa JOIN pengampu p ON p.id_pengampu=pk.id_pengampu JOIN mata_kuliah mk ON mk.id_mk=p.id_mk JOIN semester s ON s.id_semester=p.id_semester ORDER BY m.nim,mk.kode_mk";
- private static final Modul R=new Modul("Rekapitulasi Nilai","","",new String[0],new String[]{"NIM","Mahasiswa","Kode MK","Mata Kuliah","Tahun","Periode","Tugas","UTS","UAS","Akhir","Huruf","Publikasi"},new String[0],RSQL);
- public static List<String> menu(){return List.of("Dashboard",M.nama(),D.nama(),K.nama(),S.nama(),R.nama());}
- private static void admin(String role){if(!"ADMIN".equalsIgnoreCase(role))throw new SecurityException("Akses khusus ADMIN.");}
- private static Modul modul(String name){for(Modul m:List.of(M,D,K,S,R))if(m.nama().equals(name))return m;throw new IllegalArgumentException("Modul tidak tersedia.");}
- public static Modul info(String name,String role){admin(role);return modul(name);}
- public static long[] counts(String role)throws SQLException{admin(role);long[] a=new long[4];String[] tables={"mahasiswa","dosen","mata_kuliah","semester"};try(Connection c=DatabaseConnection.getConnection()){for(int i=0;i<4;i++)try(PreparedStatement s=c.prepareStatement("SELECT COUNT(*) FROM "+tables[i]);ResultSet r=s.executeQuery()){r.next();a[i]=r.getLong(1);}}return a;}
- public static List<Object[]> baca(String name,String role)throws SQLException{admin(role);Modul m=modul(name);List<Object[]> rows=new ArrayList<>();String sql=m==R?m.sql():"SELECT "+m.id()+","+String.join(",",m.kolom())+" FROM "+m.tabel()+" ORDER BY "+m.id();try(Connection c=DatabaseConnection.getConnection();PreparedStatement s=c.prepareStatement(sql);ResultSet r=s.executeQuery()){int n=r.getMetaData().getColumnCount();while(r.next()){Object[] row=new Object[n];for(int i=0;i<n;i++)row[i]=r.getObject(i+1);rows.add(row);}}return rows;}
- public static Map<Long,String> akun(String type,String role)throws SQLException{admin(role);if(!type.equals("userM")&&!type.equals("userD"))throw new IllegalArgumentException();String profil=type.equals("userM")?"mahasiswa":"dosen";String peran=type.equals("userM")?"MAHASISWA":"DOSEN";Map<Long,String> out=new LinkedHashMap<>();String sql="SELECT u.id_user,u.username FROM users u WHERE u.role=? AND u.status_akun='AKTIF' AND NOT EXISTS (SELECT 1 FROM "+profil+" p WHERE p.id_user=u.id_user AND (? IS NULL OR u.id_user<>?)) ORDER BY u.id_user"; // include assigned accounts; unique constraint prevents double use
- sql="SELECT id_user,username FROM users WHERE role=? AND status_akun='AKTIF' ORDER BY id_user";
- try(Connection c=DatabaseConnection.getConnection();PreparedStatement s=c.prepareStatement(sql)){s.setString(1,peran);try(ResultSet r=s.executeQuery()){while(r.next())out.put(r.getLong(1),r.getLong(1)+" - "+r.getString(2));}}return out;}
- private static Object value(String raw,String type){String v=raw.trim();if(v.isEmpty()){if(type.equals("opt")||type.equals("year")||type.equals("date"))return null;throw new IllegalArgumentException("Field wajib diisi.");}
- switch(type){case "year":int y=Integer.parseInt(v);if(y<1900||y>2100)throw new IllegalArgumentException("Angkatan 1900–2100.");return y;case "sks":int sks=Integer.parseInt(v);if(sks<1||sks>24)throw new IllegalArgumentException("SKS 1–24.");return sks;case "date":return java.sql.Date.valueOf(LocalDate.parse(v));case "tahun":if(!v.matches("\\d{4}/\\d{4}")||Integer.parseInt(v.substring(5))!=Integer.parseInt(v.substring(0,4))+1)throw new IllegalArgumentException("Tahun ajaran contoh 2026/2027.");return v;case "periode":if(!List.of("GANJIL","GENAP","PENDEK").contains(v))throw new IllegalArgumentException("Periode tidak valid.");return v;case "status":if(!List.of("AKTIF","SELESAI","AKAN_DATANG").contains(v))throw new IllegalArgumentException("Status tidak valid.");return v;default:return v;}}
- public static void simpan(String name,String role,Long id,String[] input)throws SQLException{admin(role);Modul m=modul(name);if(m==R)throw new SecurityException("Rekap hanya baca.");if(input.length!=m.kolom().length)throw new IllegalArgumentException("Jumlah field salah.");Object[] values=new Object[input.length];for(int i=0;i<input.length;i++)values[i]=value(input[i],m.tipe()[i]);if(m==S&&values[2]!=null&&values[3]!=null&&((java.sql.Date)values[2]).after((java.sql.Date)values[3]))throw new IllegalArgumentException("Tanggal selesai harus setelah tanggal mulai.");
- String sql;if(id==null)sql="INSERT INTO "+m.tabel()+" ("+String.join(",",m.kolom())+") VALUES ("+String.join(",",Collections.nCopies(values.length,"?"))+")";else{StringJoiner j=new StringJoiner(",");for(String k:m.kolom())j.add(k+"=?");sql="UPDATE "+m.tabel()+" SET "+j+" WHERE "+m.id()+"=?";}
- try(Connection c=DatabaseConnection.getConnection()){c.setAutoCommit(false);try{if(m==M||m==D){String roleUser=m==M?"MAHASISWA":"DOSEN";try(PreparedStatement check=c.prepareStatement("SELECT id_user FROM users WHERE id_user=? AND role=? AND status_akun='AKTIF' FOR UPDATE")){check.setObject(1,values[0]);check.setString(2,roleUser);try(ResultSet r=check.executeQuery()){if(!r.next())throw new IllegalArgumentException("Akun aktif dengan peran yang sesuai tidak ditemukan.");}}}try(PreparedStatement s=c.prepareStatement(sql)){for(int i=0;i<values.length;i++)s.setObject(i+1,values[i]);if(id!=null)s.setLong(values.length+1,id);if(s.executeUpdate()==0&&id!=null)throw new IllegalArgumentException("Data tidak ditemukan atau tidak berubah.");}c.commit();}catch(SQLException|RuntimeException e){c.rollback();throw e;}}}
- public static void hapus(String name,String role,long id)throws SQLException{admin(role);Modul m=modul(name);if(m==R)throw new SecurityException("Rekap hanya baca.");try(Connection c=DatabaseConnection.getConnection();PreparedStatement s=c.prepareStatement("DELETE FROM "+m.tabel()+" WHERE "+m.id()+"=?")){s.setLong(1,id);if(s.executeUpdate()==0)throw new IllegalArgumentException("Data tidak ditemukan.");}}
+
+    public record Modul(
+            String nama,
+            String tabel,
+            String id,
+            String[] kolom,
+            String[] label,
+            String[] tipe,
+            String sql
+    ) {}
+
+    private static final Modul M = new Modul(
+            "Data Mahasiswa", "mahasiswa", "id_mahasiswa",
+            new String[]{"id_user", "nim", "nama_lengkap",
+                "program_studi", "angkatan", "email"},
+            new String[]{"ID Akun", "NIM", "Nama",
+                "Program Studi", "Angkatan", "Email"},
+            new String[]{"userM", "req", "req", "req", "year", "opt"}, ""
+    );
+
+    private static final Modul D = new Modul(
+            "Data Dosen", "dosen", "id_dosen",
+            new String[]{"id_user", "nidn", "nama_lengkap", "email"},
+            new String[]{"ID Akun", "NIDN", "Nama", "Email"},
+            new String[]{"userD", "opt", "req", "opt"}, ""
+    );
+
+    private static final Modul K = new Modul(
+            "Data Mata Kuliah", "mata_kuliah", "id_mk",
+            new String[]{"kode_mk", "nama_mk", "sks"},
+            new String[]{"Kode MK", "Nama MK", "SKS"},
+            new String[]{"req", "req", "sks"}, ""
+    );
+
+    private static final Modul S = new Modul(
+            "Semester Akademik", "semester", "id_semester",
+            new String[]{"tahun_ajaran", "periode", "tanggal_mulai",
+                "tanggal_selesai", "status_semester"},
+            new String[]{"Tahun Ajaran", "Periode", "Tanggal Mulai",
+                "Tanggal Selesai", "Status"},
+            new String[]{"tahun", "periode", "date", "date", "status"}, ""
+    );
+
+    private static final String RSQL =
+            "SELECT m.nim,m.nama_lengkap,mk.kode_mk,mk.nama_mk,"
+            + "s.tahun_ajaran,s.periode,n.nilai_tugas,n.nilai_uts,"
+            + "n.nilai_uas,n.nilai_akhir,n.nilai_huruf,n.status_publikasi "
+            + "FROM nilai n "
+            + "JOIN peserta_kuliah pk ON pk.id_peserta=n.id_peserta "
+            + "JOIN mahasiswa m ON m.id_mahasiswa=pk.id_mahasiswa "
+            + "JOIN pengampu p ON p.id_pengampu=pk.id_pengampu "
+            + "JOIN mata_kuliah mk ON mk.id_mk=p.id_mk "
+            + "JOIN semester s ON s.id_semester=p.id_semester "
+            + "ORDER BY m.nim,mk.kode_mk";
+
+    private static final Modul R = new Modul(
+            "Rekapitulasi Nilai", "", "",
+            new String[0],
+            new String[]{"NIM", "Mahasiswa", "Kode MK", "Mata Kuliah",
+                "Tahun", "Periode", "Tugas", "UTS", "UAS",
+                "Akhir", "Huruf", "Publikasi"},
+            new String[0], RSQL
+    );
+
+    private static final AdminRepository REPOSITORY =
+            new AdminRepository();
+
+    public static List<String> menu() {
+        return List.of(
+                "Dashboard",
+                M.nama(),
+                D.nama(),
+                K.nama(),
+                S.nama(),
+                R.nama()
+        );
+    }
+
+    private static void admin(String role) {
+        if (!"ADMIN".equalsIgnoreCase(role)) {
+            throw new SecurityException("Akses khusus ADMIN.");
+        }
+    }
+
+    private static Modul modul(String name) {
+        for (Modul m : List.of(M, D, K, S, R)) {
+            if (m.nama().equals(name)) {
+                return m;
+            }
+        }
+
+        throw new IllegalArgumentException("Modul tidak tersedia.");
+    }
+
+    public static Modul info(String name, String role) {
+        admin(role);
+        return modul(name);
+    }
+
+    public static long[] counts(String role) throws SQLException {
+        admin(role);
+
+        return REPOSITORY.counts(new String[]{
+            "mahasiswa", "dosen", "mata_kuliah", "semester"
+        });
+    }
+
+    public static List<Object[]> baca(
+            String name, String role
+    ) throws SQLException {
+
+        admin(role);
+
+        Modul m = modul(name);
+
+        return REPOSITORY.baca(
+                m.tabel(),
+                m.id(),
+                m.kolom(),
+                m == R ? m.sql() : null
+        );
+    }
+
+    public static Map<Long, String> akun(
+            String type, String role, Long currentProfileId
+    ) throws SQLException {
+
+        admin(role);
+
+        return REPOSITORY.akun(type, currentProfileId);
+    }
+
+    private static Object value(String raw, String type) {
+        String v = raw == null ? "" : raw.trim();
+
+        if (v.isEmpty()) {
+            if (type.equals("opt") || type.equals("year")
+                    || type.equals("date")) {
+                return null;
+            }
+
+            throw new IllegalArgumentException("Field wajib diisi.");
+        }
+
+        switch (type) {
+            case "year":
+                int y = Integer.parseInt(v);
+
+                if (y < 1900 || y > 2100) {
+                    throw new IllegalArgumentException(
+                            "Angkatan harus antara 1900–2100."
+                    );
+                }
+
+                return y;
+
+            case "sks":
+                int sks = Integer.parseInt(v);
+
+                if (sks < 1 || sks > 24) {
+                    throw new IllegalArgumentException("SKS harus 1–24.");
+                }
+
+                return sks;
+
+            case "date":
+                return java.sql.Date.valueOf(LocalDate.parse(v));
+
+            case "tahun":
+                if (!v.matches("\\d{4}/\\d{4}")
+                        || Integer.parseInt(v.substring(5))
+                        != Integer.parseInt(v.substring(0, 4)) + 1) {
+                    throw new IllegalArgumentException(
+                            "Tahun ajaran contoh 2026/2027."
+                    );
+                }
+
+                return v;
+
+            case "periode":
+                if (!List.of("GANJIL", "GENAP", "PENDEK").contains(v)) {
+                    throw new IllegalArgumentException(
+                            "Periode tidak valid."
+                    );
+                }
+
+                return v;
+
+            case "status":
+                if (!List.of("AKTIF", "SELESAI", "AKAN_DATANG").contains(v)) {
+                    throw new IllegalArgumentException(
+                            "Status semester tidak valid."
+                    );
+                }
+
+                return v;
+
+            default:
+                return v;
+        }
+    }
+
+    public static void simpan(
+            String name, String role, Long id, String[] input
+    ) throws SQLException {
+
+        admin(role);
+
+        Modul m = modul(name);
+
+        if (m == R) {
+            throw new SecurityException("Rekapitulasi hanya dapat dibaca.");
+        }
+
+        if (input == null || input.length != m.kolom().length) {
+            throw new IllegalArgumentException("Jumlah field tidak sesuai.");
+        }
+
+        Object[] values = new Object[input.length];
+
+        for (int i = 0; i < input.length; i++) {
+            values[i] = value(input[i], m.tipe()[i]);
+        }
+
+        if (m == S && values[2] != null && values[3] != null
+                && ((java.sql.Date) values[2]).after(
+                        (java.sql.Date) values[3])) {
+
+            throw new IllegalArgumentException(
+                    "Tanggal selesai harus setelah tanggal mulai."
+            );
+        }
+
+        String userRole = null;
+
+        if (m == M) {
+            userRole = "MAHASISWA";
+        } else if (m == D) {
+            userRole = "DOSEN";
+        }
+
+        REPOSITORY.simpan(
+                m.tabel(),
+                m.id(),
+                m.kolom(),
+                values,
+                id,
+                userRole
+        );
+    }
+
+    public static void hapus(
+            String name, String role, long id
+    ) throws SQLException {
+
+        admin(role);
+
+        Modul m = modul(name);
+
+        if (m == R) {
+            throw new SecurityException("Rekapitulasi hanya dapat dibaca.");
+        }
+
+        REPOSITORY.hapus(m.tabel(), m.id(), id);
+    }
 }
