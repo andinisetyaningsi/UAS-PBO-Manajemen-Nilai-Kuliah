@@ -13,6 +13,7 @@ public class DashboardFrame extends JFrame {
 
     private JLabel pageTitle;
     private JPanel contentPanel;
+    private AdminPanel adminPanel;
 
     public DashboardFrame(String namaPengguna, String peran) {
 
@@ -191,6 +192,11 @@ public class DashboardFrame extends JFrame {
             contentPanel.add(page, menu);
         }
 
+        if ("ADMIN".equals(peran)) {
+            adminPanel = new AdminPanel(peran);
+            contentPanel.add(adminPanel, "MODUL_ADMIN");
+        }
+
         mainPanel.add(header, BorderLayout.NORTH);
         mainPanel.add(contentPanel, BorderLayout.CENTER);
 
@@ -305,6 +311,13 @@ public class DashboardFrame extends JFrame {
     }
 
     private void showPage(String menu) {
+
+        if (adminPanel != null && id.ac.kelompok03.manajemennilai.service.AdminService.menu().contains(menu)) {
+            ((CardLayout) contentPanel.getLayout()).show(contentPanel, "MODUL_ADMIN");
+            pageTitle.setText(menu);
+            adminPanel.showPage(menu);
+            return;
+        }
 
         CardLayout layout = (CardLayout) contentPanel.getLayout();
 
