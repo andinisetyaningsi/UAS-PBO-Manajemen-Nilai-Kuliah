@@ -1,5 +1,4 @@
-
-package id.ac.kelompok03.manajemennilai.view;
+package id.ac.Kelompok03.manajemennilai.view;
 
 import javax.swing.*;
 import java.awt.*;
@@ -112,6 +111,7 @@ public class DashboardFrame extends JFrame {
             menuButton.setBorder(
                 BorderFactory.createEmptyBorder(10, 20, 10, 10)
             );
+
             menuButton.setHorizontalAlignment(
                 SwingConstants.LEFT
             );
@@ -137,6 +137,7 @@ public class DashboardFrame extends JFrame {
         bottomPanel.setBorder(
             BorderFactory.createEmptyBorder(15, 15, 20, 15)
         );
+
         bottomPanel.setLayout(new BorderLayout());
         bottomPanel.add(logoutButton, BorderLayout.CENTER);
 
@@ -166,6 +167,7 @@ public class DashboardFrame extends JFrame {
         JLabel userInfo = new JLabel(
             namaPengguna + " | " + peran
         );
+
         userInfo.setFont(
             new Font("Arial", Font.PLAIN, 14)
         );
@@ -183,8 +185,21 @@ public class DashboardFrame extends JFrame {
             JPanel page;
 
             if (menu.equals("Dashboard")) {
+
                 page = createDashboardPage();
+
+            } else if (
+                menu.equals("Pengaturan Akun") &&
+                peran.equals("ADMIN")
+            ) {
+
+                DataAkunFrame dataAkun = new DataAkunFrame();
+
+                    page = new JPanel(new BorderLayout());
+                    page.add(dataAkun.getContentPane(), BorderLayout.CENTER);
+
             } else {
+
                 page = createPlaceholderPage(menu);
             }
 
@@ -246,6 +261,7 @@ public class DashboardFrame extends JFrame {
 
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(Color.WHITE);
+
         card.setBorder(
             BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(
@@ -275,23 +291,28 @@ public class DashboardFrame extends JFrame {
         panel.setBackground(new Color(245, 247, 250));
 
         JPanel messagePanel = new JPanel();
+
         messagePanel.setBackground(Color.WHITE);
         messagePanel.setLayout(
             new BoxLayout(messagePanel, BoxLayout.Y_AXIS)
         );
+
         messagePanel.setBorder(
             BorderFactory.createEmptyBorder(35, 40, 35, 40)
         );
 
         JLabel title = new JLabel(menu);
+
         title.setFont(
             new Font("Arial", Font.BOLD, 22)
         );
+
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel message = new JLabel(
             "Modul ini akan dikembangkan pada tahap berikutnya."
         );
+
         message.setForeground(Color.GRAY);
         message.setAlignmentX(Component.CENTER_ALIGNMENT);
 
