@@ -1,5 +1,5 @@
 
-package id.ac.kelompok03.manajemennilai.config;
+package id.ac.Kelompok03.manajemennilai.config;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

@@ -1,13 +1,15 @@
-
-package id.ac.kelompok03.manajemennilai.view;
+package id.ac.Kelompok03.manajemennilai.view;
 
 import javax.swing.*;
 import java.awt.*;
+import id.ac.Kelompok03.manajemennilai.service.AuthService;
 
 public class LoginFrame extends JFrame {
 
     private JTextField usernameField;
     private JPasswordField passwordField;
+
+    private final AuthService authService = new AuthService();
 
     public LoginFrame() {
 
@@ -130,9 +132,11 @@ public class LoginFrame extends JFrame {
         add(mainPanel);
     }
 
+    // Proses autentikasi login
     private void prosesLogin() {
 
         String username = usernameField.getText().trim();
+
         String password = new String(
             passwordField.getPassword()
         );
@@ -149,13 +153,43 @@ public class LoginFrame extends JFrame {
             return;
         }
 
-        JOptionPane.showMessageDialog(
-            this,
-            "Tampilan login sudah siap.\n"
-            + "Autentikasi akun akan diintegrasikan "
-            + "pada tahap berikutnya.",
-            "Informasi",
-            JOptionPane.INFORMATION_MESSAGE
-        );
+        boolean berhasil = authService.login(username, password);
+
+        if (berhasil) {
+
+            String peran = authService.getRole(username);
+
+            if (peran != null) {
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Login berhasil! Selamat datang, " + username,
+                    "Login Berhasil",
+                    JOptionPane.INFORMATION_MESSAGE
+                );
+
+                new DashboardFrame(username, peran).setVisible(true);
+
+                dispose();
+
+            } else {
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Peran pengguna tidak ditemukan!",
+                    "Login Gagal",
+                    JOptionPane.ERROR_MESSAGE
+                );
+            }
+
+        } else {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Username atau password salah, atau akun tidak aktif!",
+                "Login Gagal",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 }

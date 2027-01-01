@@ -1,10 +1,10 @@
 
-package id.ac.kelompok03.manajemennilai;
+package id.ac.Kelompok03.manajemennilai;
 
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
-import id.ac.kelompok03.manajemennilai.view.LoginFrame;
+import id.ac.Kelompok03.manajemennilai.view.LoginFrame;
 
 public class Main {
 
