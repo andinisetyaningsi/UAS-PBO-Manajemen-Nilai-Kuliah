@@ -1,8 +1,13 @@
-package id.ac.Kelompok03.manajemennilai.view;
+
+package id.ac.kelompok03.manajemennilai.view;
+
+import id.ac.kelompok03.manajemennilai.service.AuthService;
+import id.ac.kelompok03.manajemennilai.service.AuthService.UserSession;
 
 import javax.swing.*;
 import java.awt.*;
-import id.ac.Kelompok03.manajemennilai.service.AuthService;
+import java.util.Arrays;
+import java.util.Optional;
 
 public class LoginFrame extends JFrame {
 
@@ -23,11 +28,14 @@ public class LoginFrame extends JFrame {
 
         // Panel sebelah kiri
         JPanel leftPanel = new JPanel();
+
         leftPanel.setBackground(new Color(28, 48, 78));
         leftPanel.setPreferredSize(new Dimension(340, 0));
-        leftPanel.setLayout(new BoxLayout(
-            leftPanel, BoxLayout.Y_AXIS
-        ));
+
+        leftPanel.setLayout(
+            new BoxLayout(leftPanel, BoxLayout.Y_AXIS)
+        );
+
         leftPanel.setBorder(
             BorderFactory.createEmptyBorder(100, 35, 40, 35)
         );
@@ -35,8 +43,11 @@ public class LoginFrame extends JFrame {
         JLabel appTitle = new JLabel(
             "MANAJEMEN NILAI KULIAH"
         );
+
         appTitle.setForeground(Color.WHITE);
-        appTitle.setFont(new Font("Arial", Font.BOLD, 23));
+        appTitle.setFont(
+            new Font("Arial", Font.BOLD, 23)
+        );
 
         JLabel appDescription = new JLabel(
             "<html><div style='text-align:center;'>"
@@ -44,8 +55,11 @@ public class LoginFrame extends JFrame {
             + "Pengelolaan Nilai Mahasiswa"
             + "</div></html>"
         );
+
         appDescription.setForeground(Color.WHITE);
-        appDescription.setFont(new Font("Arial", Font.PLAIN, 14));
+        appDescription.setFont(
+            new Font("Arial", Font.PLAIN, 14)
+        );
 
         leftPanel.add(appTitle);
         leftPanel.add(Box.createVerticalStrut(20));
@@ -53,59 +67,95 @@ public class LoginFrame extends JFrame {
 
         // Panel sebelah kanan
         JPanel rightPanel = new JPanel(new GridBagLayout());
+
         rightPanel.setBackground(Color.WHITE);
 
         JPanel formPanel = new JPanel();
-        formPanel.setLayout(new BoxLayout(
-            formPanel, BoxLayout.Y_AXIS
-        ));
+
+        formPanel.setLayout(
+            new BoxLayout(formPanel, BoxLayout.Y_AXIS)
+        );
+
         formPanel.setBackground(Color.WHITE);
         formPanel.setPreferredSize(new Dimension(350, 350));
 
         JLabel welcomeLabel = new JLabel("Selamat Datang");
+
         welcomeLabel.setFont(
             new Font("Arial", Font.BOLD, 27)
         );
-        welcomeLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        welcomeLabel.setAlignmentX(
+            Component.LEFT_ALIGNMENT
+        );
 
         JLabel instructionLabel = new JLabel(
             "Silakan masuk menggunakan akun Anda."
         );
+
         instructionLabel.setFont(
             new Font("Arial", Font.PLAIN, 13)
         );
+
         instructionLabel.setForeground(Color.GRAY);
-        instructionLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        instructionLabel.setAlignmentX(
+            Component.LEFT_ALIGNMENT
+        );
 
         JLabel usernameLabel = new JLabel("Username");
-        usernameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        usernameLabel.setAlignmentX(
+            Component.LEFT_ALIGNMENT
+        );
 
         usernameField = new JTextField();
+
         usernameField.setMaximumSize(
             new Dimension(350, 40)
         );
 
         JLabel passwordLabel = new JLabel("Password");
-        passwordLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        passwordLabel.setAlignmentX(
+            Component.LEFT_ALIGNMENT
+        );
 
         passwordField = new JPasswordField();
+
         passwordField.setMaximumSize(
             new Dimension(350, 40)
         );
 
         JButton loginButton = new JButton("MASUK");
-        loginButton.setBackground(new Color(36, 91, 160));
+
+        loginButton.setBackground(
+            new Color(36, 91, 160)
+        );
+
         loginButton.setForeground(Color.WHITE);
+
         loginButton.setFont(
             new Font("Arial", Font.BOLD, 14)
         );
+
         loginButton.setFocusPainted(false);
+
         loginButton.setMaximumSize(
             new Dimension(350, 42)
         );
-        loginButton.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        loginButton.addActionListener(e -> prosesLogin());
+        loginButton.setAlignmentX(
+            Component.LEFT_ALIGNMENT
+        );
+
+        loginButton.addActionListener(
+            e -> prosesLogin()
+        );
+
+        // Menekan Enter pada password juga menjalankan login
+        passwordField.addActionListener(
+            e -> prosesLogin()
+        );
 
         formPanel.add(welcomeLabel);
         formPanel.add(Box.createVerticalStrut(10));
@@ -137,11 +187,9 @@ public class LoginFrame extends JFrame {
 
         String username = usernameField.getText().trim();
 
-        String password = new String(
-            passwordField.getPassword()
-        );
+        char[] password = passwordField.getPassword();
 
-        if (username.isEmpty() || password.isEmpty()) {
+        if (username.isEmpty() || password.length == 0) {
 
             JOptionPane.showMessageDialog(
                 this,
@@ -150,43 +198,47 @@ public class LoginFrame extends JFrame {
                 JOptionPane.WARNING_MESSAGE
             );
 
+            Arrays.fill(password, '\0');
             return;
         }
 
-        boolean berhasil = authService.login(username, password);
+        Optional<UserSession> hasil;
 
-        if (berhasil) {
+        try {
 
-            String peran = authService.getRole(username);
+            hasil = authService.authenticate(
+                username,
+                password
+            );
 
-            if (peran != null) {
+        } finally {
 
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Login berhasil! Selamat datang, " + username,
-                    "Login Berhasil",
-                    JOptionPane.INFORMATION_MESSAGE
-                );
+            Arrays.fill(password, '\0');
+            passwordField.setText("");
+        }
 
-                new DashboardFrame(username, peran).setVisible(true);
+        if (hasil.isPresent()) {
 
-                dispose();
+            UserSession session = hasil.get();
 
-            } else {
+            JOptionPane.showMessageDialog(
+                this,
+                "Login berhasil! Selamat datang, "
+                + session.username(),
+                "Login Berhasil",
+                JOptionPane.INFORMATION_MESSAGE
+            );
 
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Peran pengguna tidak ditemukan!",
-                    "Login Gagal",
-                    JOptionPane.ERROR_MESSAGE
-                );
-            }
+            new DashboardFrame(session).setVisible(true);
+
+            dispose();
 
         } else {
 
             JOptionPane.showMessageDialog(
                 this,
-                "Username atau password salah, atau akun tidak aktif!",
+                "Username atau password salah, "
+                + "atau akun tidak aktif!",
                 "Login Gagal",
                 JOptionPane.ERROR_MESSAGE
             );
