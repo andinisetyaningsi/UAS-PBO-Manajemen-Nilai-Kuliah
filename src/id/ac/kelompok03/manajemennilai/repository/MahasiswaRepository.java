@@ -127,7 +127,7 @@ public class MahasiswaRepository {
                 n.nilai_uas,
                 n.nilai_akhir,
                 n.nilai_huruf,
-                n.dipublikasikan_pada
+                DATE_FORMAT(n.dipublikasikan_pada, '%Y-%m-%d %H:%i')
 
             FROM mahasiswa m
 
@@ -201,56 +201,26 @@ public class MahasiswaRepository {
         return query(c, sql, idUser);
     }
 
-    // Mengambil riwayat snapshot nilai ketika dipublikasikan.
-    // Perubahan draft yang belum dipublikasikan tidak ditampilkan.
-    public List<Object[]> riwayatNilai(
-            Connection c,
-            long idUser
-    ) throws SQLException {
-
-        String sql = """
-            SELECT
-                r.waktu_perubahan,
-                mk.kode_mk,
-                mk.nama_mk,
-                s.tahun_ajaran,
-                s.periode,
-                r.tugas_baru,
-                r.uts_baru,
-                r.uas_baru
-
+    // Nilai terbit dari semester yang sudah selesai.
+    public List<Object[]> riwayatNilai(Connection c, long idUser) throws SQLException {
+        return query(c, """
+            SELECT s.tahun_ajaran, s.periode, mk.kode_mk, mk.nama_mk,
+                   n.nilai_tugas, n.nilai_uts, n.nilai_uas, n.nilai_akhir, n.nilai_huruf
             FROM mahasiswa m
+            JOIN peserta_kuliah pk ON pk.id_mahasiswa = m.id_mahasiswa
+            JOIN pengampu g ON g.id_pengampu = pk.id_pengampu
+            JOIN mata_kuliah mk ON mk.id_mk = g.id_mk
+            JOIN semester s ON s.id_semester = g.id_semester
+            JOIN nilai n ON n.id_peserta = pk.id_peserta
+            WHERE m.id_user = ? AND n.status_publikasi = 'PUBLISHED'
+              AND s.status_semester = 'SELESAI'
+            ORDER BY s.tahun_ajaran DESC, s.periode, mk.kode_mk
+            """, idUser);
+    }
 
-            JOIN peserta_kuliah pk
-                ON pk.id_mahasiswa = m.id_mahasiswa
-
-            JOIN pengampu g
-                ON g.id_pengampu = pk.id_pengampu
-
-            JOIN mata_kuliah mk
-                ON mk.id_mk = g.id_mk
-
-            JOIN semester s
-                ON s.id_semester = g.id_semester
-
-            JOIN nilai n
-                ON n.id_peserta = pk.id_peserta
-
-            JOIN riwayat_perubahan r
-                ON r.id_nilai = n.id_nilai
-
-            WHERE m.id_user = ?
-                AND r.keterangan = 'Publikasi'
-                AND r.tugas_lama <=> r.tugas_baru
-                AND r.uts_lama <=> r.uts_baru
-                AND r.uas_lama <=> r.uas_baru
-
-            ORDER BY
-                r.waktu_perubahan DESC,
-                r.id_riwayat DESC
-            """;
-
-        return query(c, sql, idUser);
+    public String semesterAktif(Connection c) throws SQLException {
+        var rows = query(c, "SELECT CONCAT(tahun_ajaran,' ',periode) FROM semester WHERE status_semester='AKTIF' LIMIT 1");
+        return rows.isEmpty() ? "-" : rows.get(0)[0].toString();
     }
 
     // Fungsi umum untuk membaca hasil query.
