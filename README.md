@@ -204,18 +204,19 @@ Selanjutnya buat **Pull Request** dari branch fitur ke `development`. Jangan mel
 9. Setiap anggota menguji modulnya sebelum membuat Pull Request.
 10. Dokumentasikan perubahan penting dan kendala pada logbook kelompok.
 
-## 12. Status awal proyek
+## 12. Status integrasi proyek
 
-Bagian yang sudah disiapkan pada kerangka awal:
+Branch `development` merupakan acuan integrasi tim. Beberapa fondasi modul sudah tersedia di branch ini, antara lain:
 
-- Database MySQL dengan 10 tabel.
-- File `schema.sql`, `seed.sql`, dan panduan database.
-- Koneksi JDBC pada `DatabaseConnection.java`.
-- File pengujian koneksi `TestKoneksi.java`.
-- Titik masuk aplikasi `Main.java`.
-- Kerangka tampilan `LoginFrame.java` dan `DashboardFrame.java`.
+- Login dan autentikasi akun berdasarkan role Admin, Dosen, dan Mahasiswa.
+- Dashboard dan modul administrasi akun Admin.
+- Modul Dosen untuk input/edit nilai, validasi nilai, publikasi, buka kembali, dan riwayat.
+- Fondasi Modul Mahasiswa: dashboard, profil, nilai akademik, riwayat publikasi, dan transkrip.
+- Audit aktivitas/perubahan serta database MySQL 10 tabel.
 
-Autentikasi terhadap akun database, isi setiap menu, validasi bisnis lengkap, dan integrasi seluruh modul masih perlu dikembangkan oleh anggota sesuai pembagian tugas. Kerangka login yang tersedia belum melakukan autentikasi database.
+Keberadaan kode tidak otomatis berarti seluruh modul sudah final. Setiap anggota tetap wajib meninjau, menguji skenario sesuai tanggung jawabnya, memperbaiki kekurangan, dan mengajukan Pull Request ke `development`.
+
+Untuk pembagian kerja, kontrak kode, dan skenario uji Anggota 5 serta Anggota 6, baca **[Pedoman Anggota 5 dan 6](docs/PEDOMAN-ANGGOTA-5-DAN-6.md)**.
 
 ## 13. Kontak dan anggota kelompok
 
