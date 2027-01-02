@@ -31,6 +31,12 @@ public class DashboardMahasiswaPanel extends JPanel {
     private final JLabel totalSKS =
         new JLabel("0", SwingConstants.CENTER);
 
+    private static final String SEMUA = "Semua semester";
+    private final JComboBox<String> pilihSemester = new JComboBox<>();
+    private final Map<String, JLabel> info = new HashMap<>();
+    private final JLabel semesterAktif = new JLabel(" ");
+    private List<Object[]> nilaiSemua = List.of();
+
     public DashboardMahasiswaPanel(long idUser) {
 
         super(new CardLayout());
@@ -62,22 +68,9 @@ public class DashboardMahasiswaPanel extends JPanel {
             "Nilai Akademik"
         );
 
-        add(
-            halamanTabel(
-                "Riwayat Nilai",
-                new String[]{
-                    "Waktu Publikasi",
-                    "Kode MK",
-                    "Mata Kuliah",
-                    "Tahun Ajaran",
-                    "Periode",
-                    "Tugas",
-                    "UTS",
-                    "UAS"
-                }
-            ),
-            "Riwayat Nilai"
-        );
+        add(halamanTabel("Riwayat Nilai", new String[]{
+            "Tahun Ajaran", "Periode", "Kode MK", "Mata Kuliah",
+            "Tugas", "UTS", "UAS", "Nilai Akhir", "Nilai Huruf"}), "Riwayat Nilai");
 
         add(
             halamanTabel(
@@ -100,7 +93,7 @@ public class DashboardMahasiswaPanel extends JPanel {
             "Profil"
         );
 
-        showPage("Dashboard");
+        pilihSemester.addActionListener(e -> tampilkanSemester());
     }
 
     // DASHBOARD UTAMA
@@ -138,6 +131,8 @@ public class DashboardMahasiswaPanel extends JPanel {
         atas.add(judul);
         atas.add(Box.createVerticalStrut(10));
         atas.add(keterangan);
+        atas.add(Box.createVerticalStrut(8));
+        atas.add(semesterAktif);
 
         JPanel cards =
             new JPanel(new GridLayout(1, 3, 15, 15));
@@ -259,7 +254,9 @@ public class DashboardMahasiswaPanel extends JPanel {
 
         JTable tabel = new JTable(model);
 
-        tabel.setAutoCreateRowSorter(true);
+        var sorter = new javax.swing.table.TableRowSorter<>(model);
+        for (int i = 0; i < kolom.length; i++) sorter.setComparator(i, (x, y) -> bandingkan(x, y));
+        tabel.setRowSorter(sorter);
 
         tabel.setSelectionMode(
             ListSelectionModel.SINGLE_SELECTION
@@ -271,8 +268,15 @@ public class DashboardMahasiswaPanel extends JPanel {
 
         models.put(nama, model);
 
+        JPanel atas = new JPanel(new BorderLayout());
+        atas.add(judul, BorderLayout.WEST);
+        if (nama.equals("Nilai Akademik")) atas.add(pilihSemester, BorderLayout.EAST);
+        JLabel keterangan = new JLabel(" ");
+        info.put(nama, keterangan);
+        panel.add(keterangan, BorderLayout.SOUTH);
+
         panel.add(
-            judul,
+            atas,
             BorderLayout.NORTH
         );
 
@@ -414,6 +418,8 @@ public class DashboardMahasiswaPanel extends JPanel {
 
         long[] data = service.ringkasan();
 
+        semesterAktif.setText("Semester aktif: " + service.semesterAktif());
+
         totalKuliah.setText(
             String.valueOf(data[0])
         );
@@ -431,10 +437,30 @@ public class DashboardMahasiswaPanel extends JPanel {
     private void muatNilaiAkademik()
             throws SQLException {
 
-        isiTabel(
-            "Nilai Akademik",
-            service.nilaiAkademik()
-        );
+        nilaiSemua = service.nilaiAkademik();
+        pilihSemester.removeAllItems();
+        pilihSemester.addItem(SEMUA);
+        nilaiSemua.stream().map(this::semester).distinct().forEach(pilihSemester::addItem);
+        tampilkanSemester();
+    }
+
+    private String semester(Object[] baris) {
+        return baris[3] + " " + baris[4];
+    }
+
+    private void tampilkanSemester() {
+        String pilihan = (String) pilihSemester.getSelectedItem();
+        if (pilihan == null) return;
+        isiTabel("Nilai Akademik", nilaiSemua.stream()
+            .filter(x -> pilihan.equals(SEMUA) || semester(x).equals(pilihan)).toList());
+    }
+
+    private static int bandingkan(Object x, Object y) {
+        try {
+            return new java.math.BigDecimal(x.toString()).compareTo(new java.math.BigDecimal(y.toString()));
+        } catch (NumberFormatException e) {
+            return x.toString().compareToIgnoreCase(y.toString());
+        }
     }
 
     // MEMUAT RIWAYAT NILAI
@@ -508,6 +534,12 @@ public class DashboardMahasiswaPanel extends JPanel {
 
             model.addRow(tampil);
         }
+
+        String pesan = data.isEmpty() ? "Belum ada nilai yang dipublikasikan." : "Jumlah mata kuliah: " + data.size();
+        if (nama.equals("Riwayat Nilai") && data.isEmpty()) pesan = "Belum ada nilai dari semester yang sudah selesai.";
+        if (nama.equals("Transkrip Nilai") && !data.isEmpty())
+            pesan += " | Total SKS: " + data.stream().mapToInt(x -> ((Number) x[2]).intValue()).sum();
+        info.get(nama).setText(pesan);
     }
 
     private String teks(Object nilai) {

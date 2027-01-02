@@ -51,6 +51,12 @@ public class MahasiswaService {
         }
     }
 
+    public String semesterAktif() throws SQLException {
+        try (Connection c = DatabaseConnection.getConnection()) {
+            return repository.semesterAktif(c);
+        }
+    }
+
     // Mengambil ringkasan akademik.
     public long[] ringkasan() throws SQLException {
 
