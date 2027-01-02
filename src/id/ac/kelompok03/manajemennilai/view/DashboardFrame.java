@@ -26,6 +26,10 @@ public class DashboardFrame extends JFrame {
     private DashboardDosenPanel dosenPanel;
     private DashboardMahasiswaPanel mahasiswaPanel;
 
+    private JButton activeMenuButton;
+
+
+    // CONSTRUCTOR
     public DashboardFrame(UserSession session) {
 
         if (session == null
@@ -79,6 +83,74 @@ public class DashboardFrame extends JFrame {
         showPage("Dashboard");
     }
 
+
+    // MENGATUR TAMPILAN TOMBOL MENU
+    private void updateMenuButtonStyle(JButton button) {
+
+        Color warna;
+
+        if (button.getModel().isPressed()) {
+
+            warna = new Color(22, 45, 72);
+
+        } else if (button == activeMenuButton) {
+
+            warna = new Color(36, 91, 160);
+
+        } else if (button.getModel().isRollover()) {
+
+            warna = new Color(53, 83, 120);
+
+        } else {
+
+            warna = new Color(38, 64, 98);
+        }
+
+        button.setBackground(warna);
+
+        button.setForeground(Color.WHITE);
+    }
+
+
+    // MENGGANTI MENU YANG AKTIF
+    private void setActiveMenuButton(JButton button) {
+
+        JButton sebelumnya = activeMenuButton;
+
+        activeMenuButton = button;
+
+        if (sebelumnya != null) {
+            updateMenuButtonStyle(sebelumnya);
+        }
+
+        updateMenuButtonStyle(button);
+    }
+
+
+    // MENGATUR TAMPILAN TOMBOL KELUAR
+    private void updateLogoutButtonStyle(JButton button) {
+
+        Color warna;
+
+        if (button.getModel().isPressed()) {
+
+            warna = new Color(135, 40, 40);
+
+        } else if (button.getModel().isRollover()) {
+
+            warna = new Color(195, 65, 65);
+
+        } else {
+
+            warna = new Color(170, 55, 55);
+        }
+
+        button.setBackground(warna);
+
+        button.setForeground(Color.WHITE);
+    }
+
+
     // MENGAMBIL MENU BERDASARKAN ROLE
     private List<String> getMenus() {
 
@@ -126,6 +198,7 @@ public class DashboardFrame extends JFrame {
         }
     }
 
+
     // MEMBUAT SIDEBAR
     private JPanel createSidebar() {
 
@@ -141,6 +214,7 @@ public class DashboardFrame extends JFrame {
             new Dimension(245, 0)
         );
 
+        // JUDUL APLIKASI
         JLabel brand = new JLabel(
             "<html><center>MANAJEMEN<br>"
             + "NILAI KULIAH</center></html>",
@@ -159,6 +233,7 @@ public class DashboardFrame extends JFrame {
             )
         );
 
+        // PANEL MENU
         JPanel menuPanel = new JPanel();
 
         menuPanel.setBackground(
@@ -172,6 +247,7 @@ public class DashboardFrame extends JFrame {
             )
         );
 
+        // MEMBUAT TOMBOL MENU
         for (String menu : getMenus()) {
 
             JButton menuButton = new JButton(menu);
@@ -183,13 +259,25 @@ public class DashboardFrame extends JFrame {
                 )
             );
 
-            menuButton.setBackground(
-                new Color(38, 64, 98)
+            menuButton.setFont(
+                new Font("Arial", Font.BOLD, 13)
             );
 
             menuButton.setForeground(Color.WHITE);
 
+            menuButton.setBackground(
+                new Color(38, 64, 98)
+            );
+
+            menuButton.setOpaque(true);
+
+            menuButton.setContentAreaFilled(true);
+
+            menuButton.setBorderPainted(false);
+
             menuButton.setFocusPainted(false);
+
+            menuButton.setRolloverEnabled(true);
 
             menuButton.setBorder(
                 BorderFactory.createEmptyBorder(
@@ -201,9 +289,25 @@ public class DashboardFrame extends JFrame {
                 SwingConstants.LEFT
             );
 
-            menuButton.addActionListener(
-                e -> showPage(menu)
+            // DASHBOARD AKTIF PERTAMA KALI
+            if (menu.equals("Dashboard")) {
+                activeMenuButton = menuButton;
+            }
+
+            // PERUBAHAN WARNA TOMBOL
+            menuButton.getModel().addChangeListener(
+                e -> updateMenuButtonStyle(menuButton)
             );
+
+            // AKSI TOMBOL MENU
+            menuButton.addActionListener(
+                e -> {
+                    setActiveMenuButton(menuButton);
+                    showPage(menu);
+                }
+            );
+
+            updateMenuButtonStyle(menuButton);
 
             menuPanel.add(menuButton);
 
@@ -212,20 +316,44 @@ public class DashboardFrame extends JFrame {
             );
         }
 
+        // TOMBOL KELUAR
         JButton logoutButton = new JButton("Keluar");
+
+        logoutButton.setFont(
+            new Font("Arial", Font.BOLD, 13)
+        );
+
+        logoutButton.setForeground(Color.WHITE);
 
         logoutButton.setBackground(
             new Color(170, 55, 55)
         );
 
-        logoutButton.setForeground(Color.WHITE);
+        logoutButton.setOpaque(true);
+
+        logoutButton.setContentAreaFilled(true);
+
+        logoutButton.setBorderPainted(false);
 
         logoutButton.setFocusPainted(false);
+
+        logoutButton.setRolloverEnabled(true);
+
+        logoutButton.setBorder(
+            BorderFactory.createEmptyBorder(
+                10, 20, 10, 20
+            )
+        );
+
+        logoutButton.getModel().addChangeListener(
+            e -> updateLogoutButtonStyle(logoutButton)
+        );
 
         logoutButton.addActionListener(
             e -> prosesLogout()
         );
 
+        // PANEL BAGIAN BAWAH
         JPanel bottomPanel = new JPanel();
 
         bottomPanel.setBackground(
@@ -247,6 +375,7 @@ public class DashboardFrame extends JFrame {
             BorderLayout.CENTER
         );
 
+        // MENYUSUN SIDEBAR
         sidebar.add(
             brand,
             BorderLayout.NORTH
@@ -264,6 +393,7 @@ public class DashboardFrame extends JFrame {
 
         return sidebar;
     }
+
 
     // MEMBUAT PANEL UTAMA
     private JPanel createMainPanel() {
@@ -320,7 +450,7 @@ public class DashboardFrame extends JFrame {
             new Color(245, 247, 250)
         );
 
-        // Membuat halaman berdasarkan menu
+        // MEMBUAT HALAMAN BERDASARKAN MENU
         for (String menu : getMenus()) {
 
             JPanel page;
@@ -334,7 +464,6 @@ public class DashboardFrame extends JFrame {
                 && peran.equals("ADMIN")
             ) {
 
-                // Integrasi administrasi akun
                 dataAkunFrame = new DataAkunFrame(
                     idUser
                 );
@@ -377,17 +506,17 @@ public class DashboardFrame extends JFrame {
         }
 
         // INTEGRASI MODUL MAHASISWA
-if ("MAHASISWA".equals(peran)) {
+        if ("MAHASISWA".equals(peran)) {
 
-    mahasiswaPanel = new DashboardMahasiswaPanel(
-        idUser
-    );
+            mahasiswaPanel = new DashboardMahasiswaPanel(
+                idUser
+            );
 
-    contentPanel.add(
-        mahasiswaPanel,
-        "MODUL_MAHASISWA"
-    );
-}
+            contentPanel.add(
+                mahasiswaPanel,
+                "MODUL_MAHASISWA"
+            );
+        }
 
         mainPanel.add(
             header,
@@ -401,6 +530,7 @@ if ("MAHASISWA".equals(peran)) {
 
         return mainPanel;
     }
+
 
     // HALAMAN DASHBOARD
     private JPanel createDashboardPage() {
@@ -488,6 +618,7 @@ if ("MAHASISWA".equals(peran)) {
         return panel;
     }
 
+
     // MEMBUAT KARTU RINGKASAN
     private JPanel createSummaryCard(String title) {
 
@@ -532,6 +663,7 @@ if ("MAHASISWA".equals(peran)) {
 
         return card;
     }
+
 
     // HALAMAN MENU YANG BELUM TERSEDIA
     private JPanel createPlaceholderPage(String menu) {
@@ -595,6 +727,7 @@ if ("MAHASISWA".equals(peran)) {
         return panel;
     }
 
+
     // MEMERIKSA MENU DOSEN
     private boolean isMenuDosen(String menu) {
 
@@ -607,17 +740,19 @@ if ("MAHASISWA".equals(peran)) {
         ).contains(menu);
     }
 
-    // MEMERIKSA MENU MAHASISWA
-private boolean isMenuMahasiswa(String menu) {
 
-    return List.of(
-        "Dashboard",
-        "Nilai Akademik",
-        "Riwayat Nilai",
-        "Transkrip Nilai",
-        "Profil"
-    ).contains(menu);
-}
+    // MEMERIKSA MENU MAHASISWA
+    private boolean isMenuMahasiswa(String menu) {
+
+        return List.of(
+            "Dashboard",
+            "Nilai Akademik",
+            "Riwayat Nilai",
+            "Transkrip Nilai",
+            "Profil"
+        ).contains(menu);
+    }
+
 
     // PERPINDAHAN HALAMAN
     private void showPage(String menu) {
@@ -625,7 +760,7 @@ private boolean isMenuMahasiswa(String menu) {
         CardLayout layout =
             (CardLayout) contentPanel.getLayout();
 
-        // Modul Admin
+        // MODUL ADMIN
         if (
             adminPanel != null
             && AdminService.menu().contains(menu)
@@ -643,7 +778,7 @@ private boolean isMenuMahasiswa(String menu) {
             return;
         }
 
-        // Modul Dosen
+        // MODUL DOSEN
         if (
             dosenPanel != null
             && isMenuDosen(menu)
@@ -660,24 +795,24 @@ private boolean isMenuMahasiswa(String menu) {
         }
 
         // MODUL MAHASISWA
-if (
-    mahasiswaPanel != null
-    && isMenuMahasiswa(menu)
-) {
+        if (
+            mahasiswaPanel != null
+            && isMenuMahasiswa(menu)
+        ) {
 
-    layout.show(
-        contentPanel,
-        "MODUL_MAHASISWA"
-    );
+            layout.show(
+                contentPanel,
+                "MODUL_MAHASISWA"
+            );
 
-    pageTitle.setText(menu);
+            pageTitle.setText(menu);
 
-    mahasiswaPanel.showPage(menu);
+            mahasiswaPanel.showPage(menu);
 
-    return;
-}
+            return;
+        }
 
-        // Halaman lainnya
+        // HALAMAN LAINNYA
         layout.show(
             contentPanel,
             menu
@@ -685,6 +820,7 @@ if (
 
         pageTitle.setText(menu);
     }
+
 
     // PROSES LOGOUT
     private void prosesLogout() {

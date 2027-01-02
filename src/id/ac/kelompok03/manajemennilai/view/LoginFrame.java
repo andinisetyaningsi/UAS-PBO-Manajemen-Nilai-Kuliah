@@ -138,6 +138,46 @@ public class LoginFrame extends JFrame {
             new Font("Arial", Font.BOLD, 14)
         );
 
+
+loginButton.setOpaque(true);
+
+loginButton.setContentAreaFilled(true);
+
+loginButton.setBorderPainted(false);
+
+loginButton.setFocusPainted(false);
+
+loginButton.setRolloverEnabled(true);
+
+// Mengatur warna saat tombol diarahkan atau ditekan
+loginButton.getModel().addChangeListener(
+    e -> {
+
+        if (loginButton.getModel().isPressed()) {
+
+            loginButton.setBackground(
+                new Color(22, 55, 100)
+            );
+
+        } else if (
+            loginButton.getModel().isRollover()
+        ) {
+
+            loginButton.setBackground(
+                new Color(55, 115, 185)
+            );
+
+        } else {
+
+            loginButton.setBackground(
+                new Color(36, 91, 160)
+            );
+        }
+
+        loginButton.setForeground(Color.WHITE);
+    }
+);
+
         loginButton.setFocusPainted(false);
 
         loginButton.setMaximumSize(
